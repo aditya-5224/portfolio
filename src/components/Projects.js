@@ -1,5 +1,7 @@
-import React from 'react';
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ExternalLink, Github, X, ArrowUpRight } from 'lucide-react';
+import { TiltCard3D, MagneticButton } from './ui/GlassUI.js';
 
 /* ─────────────────────────── DATA ─────────────────────────── */
 const projectsList = [
@@ -7,6 +9,8 @@ const projectsList = [
     id: 1,
     title: 'Career Compass',
     subtitle: 'AI Career Engineering Platform',
+    description:
+      'An AI-powered career guidance and engineering platform built with Next.js, Node.js, MongoDB, and the Gemini API to help learners map skills and growth paths.',
     image: '/career_compass.png',
     link: 'https://carrer-compass-ruddy.vercel.app',
     github: 'https://github.com/aditya-5224',
@@ -19,6 +23,8 @@ const projectsList = [
     id: 2,
     title: 'Helping Bug',
     subtitle: 'AI Codebase Copilot',
+    description:
+      'An intelligent codebase copilot powered by FastAPI, Python, React, and the Gemini API for rapid code understanding, debugging, and developer assistance.',
     image: '/helping_bug.jpg',
     link: 'https://github.com/aditya-5224/Helping-Bug',
     github: 'https://github.com/aditya-5224/Helping-Bug',
@@ -73,410 +79,242 @@ const techIcons = {
   ),
 };
 
-/* ─────────────────────── DOT CONFIG ───────────────────────── */
-const dots = [
-  { top: '18%', left: '10%',  size: 7,  color: 'rgba(255,122,0,0.55)', dur: 4.2, dx: 8,  dy: -12 },
-  { top: '35%', left: '5%',   size: 5,  color: 'rgba(255,82,82,0.45)', dur: 5.8, dx: -6, dy: 10  },
-  { top: '60%', left: '8%',   size: 6,  color: 'rgba(255,122,0,0.35)', dur: 3.9, dx: 10, dy: 8   },
-  { top: '15%', right: '12%', size: 6,  color: 'rgba(255,82,82,0.5)',  dur: 6.1, dx: -8, dy: -10 },
-  { top: '45%', right: '6%',  size: 5,  color: 'rgba(255,122,0,0.4)', dur: 4.7, dx: 7,  dy: 12  },
-  { top: '70%', right: '10%', size: 7,  color: 'rgba(255,82,82,0.35)', dur: 5.3, dx: -9, dy: -7  },
-  { top: '82%', left: '25%',  size: 5,  color: 'rgba(255,122,0,0.3)', dur: 4.5, dx: 6,  dy: 9   },
-  { top: '25%', left: '55%',  size: 4,  color: 'rgba(255,82,82,0.25)', dur: 6.8, dx: -5, dy: -8  },
-  { top: '50%', left: '18%',  size: 4,  color: 'rgba(255,122,0,0.2)', dur: 7.2, dx: 8,  dy: 6   },
-  { top: '88%', right: '28%', size: 5,  color: 'rgba(255,82,82,0.3)', dur: 5.0, dx: -7, dy: -10 },
-];
-
 /* ─────────────────────── COMPONENT ────────────────────────── */
 export default function Projects() {
+  const [expandedProject, setExpandedProject] = useState(null);
+
   return (
     <section
       id="projects"
-      className="w-full min-h-screen overflow-y-auto py-24 px-6 md:px-24 flex flex-col justify-start select-none relative"
+      className="w-full h-full overflow-y-auto py-20 px-6 md:px-20 pb-28 flex flex-col justify-start select-none relative"
       style={{
-        background: 'linear-gradient(135deg, #fff8f5 0%, #fff3ee 50%, #fff8f5 100%)',
-        fontFamily: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
+        background: 'linear-gradient(135deg, #fbf6ef 0%, #f4eadf 50%, #efe2d4 100%)',
       }}
     >
-      {/* ════════════════ ANIMATED BACKGROUND ════════════════ */}
+      {/* ════════════════ AMBIENT BACKGROUND ════════════════ */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-
-        {/* ── Big coral orb — top-left: float + breathe ── */}
-        <motion.div
-          className="absolute -top-24 -left-24 w-72 h-72 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, #ff7a00 0%, #ff5252 60%, transparent 80%)',
-            opacity: 0.82,
-          }}
-          animate={{
-            y: [0, -22, 0, 14, 0],
-            x: [0, 10, 0, -8, 0],
-            scale: [1, 1.07, 1, 0.95, 1],
-            opacity: [0.82, 0.95, 0.82, 0.72, 0.82],
-          }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        />
-
-        {/* ── Spinning ring — top-left inner ── */}
-        <motion.div
-          className="absolute top-6 left-6 w-20 h-20 rounded-full"
-          style={{
-            border: '2px solid rgba(255,122,0,0.4)',
-            background: 'transparent',
-          }}
-          animate={{ rotate: 360 }}
-          transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-        />
-        <motion.div
-          className="absolute top-10 left-10 w-12 h-12 rounded-full"
-          style={{
-            border: '1.5px dashed rgba(255,82,82,0.3)',
-            background: 'transparent',
-          }}
-          animate={{ rotate: -360 }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-        />
-
-        {/* ── Big coral orb — bottom-right: float opposite phase ── */}
-        <motion.div
-          className="absolute -bottom-24 -right-16 w-64 h-64 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, #ff5252 0%, #ff7a00 55%, transparent 80%)',
-            opacity: 0.78,
-          }}
-          animate={{
-            y: [0, 18, 0, -14, 0],
-            x: [0, -10, 0, 8, 0],
-            scale: [1, 0.94, 1, 1.08, 1],
-            opacity: [0.78, 0.65, 0.78, 0.9, 0.78],
-          }}
-          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-        />
-
-        {/* ── Spinning ring — bottom-right inner ── */}
-        <motion.div
-          className="absolute bottom-8 right-8 w-16 h-16 rounded-full"
-          style={{
-            border: '2px solid rgba(255,82,82,0.35)',
-            background: 'transparent',
-          }}
-          animate={{ rotate: 360 }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
-        />
-
-        {/* ── Ambient glow blobs (soft, slow) ── */}
-        <motion.div
-          className="absolute top-1/3 -left-20 w-52 h-52 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, rgba(255,122,0,0.12) 0%, transparent 70%)',
-            filter: 'blur(30px)',
-          }}
-          animate={{ scale: [1, 1.3, 1], opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute top-2/3 -right-16 w-48 h-48 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, rgba(255,82,82,0.12) 0%, transparent 70%)',
-            filter: 'blur(30px)',
-          }}
-          animate={{ scale: [1, 1.4, 1], opacity: [0.4, 0.9, 0.4] }}
-          transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-        />
-
-        {/* ── Drifting dots ── */}
-        {dots.map((dot, i) => (
-          <motion.div
-            key={i}
-            className="absolute rounded-full"
-            style={{
-              top: dot.top,
-              left: dot.left,
-              right: dot.right,
-              width: dot.size,
-              height: dot.size,
-              background: dot.color,
-            }}
-            animate={{
-              y: [0, dot.dy, 0, -dot.dy * 0.6, 0],
-              x: [0, dot.dx, 0, -dot.dx * 0.5, 0],
-              opacity: [0.6, 1, 0.6, 0.9, 0.6],
-              scale: [1, 1.4, 1, 0.8, 1],
-            }}
-            transition={{
-              duration: dot.dur,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: i * 0.35,
-            }}
-          />
-        ))}
-
-        {/* ── Subtle grid ── */}
         <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,122,0,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,122,0,0.025) 1px, transparent 1px)',
-            backgroundSize: '60px 60px',
-          }}
+          className="animate-float-slow absolute -top-24 -left-24 w-72 h-72 rounded-full opacity-75"
+          style={{ background: 'radial-gradient(circle, rgba(217,107,67,0.18) 0%, rgba(197,145,99,0.08) 60%, transparent 80%)' }}
         />
+        <div
+          className="animate-float absolute -bottom-24 -right-16 w-64 h-64 rounded-full opacity-70"
+          style={{ background: 'radial-gradient(circle, rgba(197,145,99,0.18) 0%, rgba(217,107,67,0.08) 55%, transparent 80%)' }}
+        />
+        <div className="absolute inset-0 bg-subtle-grid" />
       </div>
 
       {/* ════════════════ CONTENT ════════════════ */}
-      <div className="max-w-4xl mx-auto w-full relative z-10">
-
-        {/* ── Animated Header ── */}
+      <div className="max-w-5xl mx-auto w-full relative z-10">
+        {/* Header */}
         <motion.div
-          className="text-center mb-14"
-          initial={{ opacity: 0, y: -30 }}
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: -24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-          <motion.span
-            className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase mb-3 px-3 py-1 rounded-full border"
-            style={{
-              color: '#ff5252',
-              borderColor: 'rgba(255,82,82,0.18)',
-              background: 'rgba(255,82,82,0.06)',
-            }}
-            animate={{
-              boxShadow: [
-                '0 0 0px rgba(255,82,82,0)',
-                '0 0 12px rgba(255,82,82,0.3)',
-                '0 0 0px rgba(255,82,82,0)',
-              ],
-            }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            MY WORK
-          </motion.span>
+          <span className="glass-light inline-block text-[10px] font-bold tracking-[0.25em] uppercase mb-3 px-4 py-1.5 rounded-full text-brand-red">
+            My Work
+          </span>
 
           <h2 className="text-4xl md:text-5xl font-serif text-gray-900 mt-2">
-            Selected{' '}
-            <motion.span
-              className="italic"
-              style={{
-                background: 'linear-gradient(90deg, #ff7a00, #ff5252)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                display: 'inline-block',
-              }}
-              animate={{ skewX: [0, -1.5, 0, 1.5, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              Projects
-            </motion.span>
+            Selected <span className="italic text-brand-gradient">Projects</span>
           </h2>
 
-          {/* Animated underline that expands */}
           <motion.div
-            className="h-[2px] mx-auto mt-5 rounded-full"
-            style={{ background: 'linear-gradient(90deg, #ff7a00, #ff5252)' }}
+            className="h-[2.5px] mx-auto mt-4 rounded-full"
+            style={{ background: 'linear-gradient(90deg, #c59163, #d96b43)' }}
             initial={{ width: 0 }}
-            whileInView={{ width: 48 }}
+            whileInView={{ width: 56 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
+            transition={{ duration: 0.7, delay: 0.2 }}
           />
         </motion.div>
 
-        {/* ── Projects Grid ── */}
+        {/* Projects Grid */}
         <div className="grid md:grid-cols-2 gap-8">
           {projectsList.map((project, index) => (
             <motion.div
               key={project.id}
-              initial={{ opacity: 0, y: 60, scale: 0.95 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.65, delay: index * 0.18, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{
-                y: -8,
-                scale: 1.015,
-                transition: { type: 'spring', stiffness: 300, damping: 20 },
-              }}
-              className="group relative flex flex-col overflow-hidden"
-              style={{
-                background: 'rgba(255,255,255,0.93)',
-                borderRadius: '1.5rem',
-                border: '1px solid rgba(255,122,0,0.12)',
-                boxShadow: '0 8px 32px rgba(255,122,0,0.06), 0 2px 8px rgba(0,0,0,0.04)',
-                backdropFilter: 'blur(10px)',
-              }}
+              transition={{ duration: 0.6, delay: index * 0.14, ease: [0.22, 1, 0.36, 1] }}
             >
-              {/* Animated glow border on hover */}
-              <motion.div
-                className="absolute inset-0 rounded-[1.5rem] pointer-events-none"
-                style={{ zIndex: 0 }}
-                initial={{ opacity: 0 }}
-                whileHover={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
+              <TiltCard3D
+                maxRotate={8}
+                liftZ={16}
+                onClick={() => setExpandedProject(project)}
+                className="glass-elevated glass-specular shimmer-hover group flex flex-col overflow-hidden cursor-pointer h-full"
               >
+                {/* LIVE Badge */}
+                <div className="glass-light absolute top-4 right-4 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[10px] font-bold tracking-widest text-emerald-600">
+                    {project.status}
+                  </span>
+                </div>
+
+                {/* Project Image with depth hover */}
                 <div
-                  className="absolute inset-0 rounded-[1.5rem]"
-                  style={{
-                    background:
-                      'linear-gradient(135deg, rgba(255,122,0,0.15) 0%, rgba(255,82,82,0.15) 100%)',
-                  }}
-                />
-              </motion.div>
-
-              {/* Shimmer sweep on hover */}
-              <motion.div
-                className="absolute inset-0 pointer-events-none overflow-hidden rounded-[1.5rem]"
-                style={{ zIndex: 1 }}
-              >
-                <motion.div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.45) 50%, transparent 60%)',
-                    backgroundSize: '200% 100%',
-                    backgroundPosition: '-100% 0',
-                  }}
-                  whileHover={{
-                    backgroundPosition: ['−100% 0', '200% 0'],
-                    transition: { duration: 0.6, ease: 'easeInOut' },
-                  }}
-                />
-              </motion.div>
-
-              {/* ── LIVE badge ── */}
-              <motion.div
-                className="absolute top-4 right-4 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 shadow-sm border border-gray-100"
-                animate={{
-                  boxShadow: [
-                    '0 0 0px rgba(74,222,128,0)',
-                    '0 0 10px rgba(74,222,128,0.4)',
-                    '0 0 0px rgba(74,222,128,0)',
-                  ],
-                }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut', delay: index * 0.5 }}
-              >
-                <motion.span
-                  className="w-2 h-2 rounded-full bg-green-400"
-                  animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                />
-                <span className="text-[10px] font-bold tracking-widest text-green-600">
-                  {project.status}
-                </span>
-              </motion.div>
-
-              {/* ── Project image ── */}
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block overflow-hidden relative z-10"
-                style={{ borderRadius: '1.5rem 1.5rem 0 0', background: project.imgBg }}
-              >
-                <motion.img
-                  src={project.image}
-                  alt={project.title}
-                  className={`w-full h-48 ${project.imgFit}`}
-                  whileHover={{ scale: 1.06 }}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
-                />
-              </a>
-
-              {/* ── Card body ── */}
-              <div className="flex flex-col gap-3 p-5 relative z-10">
-                {/* Title + subtitle */}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.3 + index * 0.15 }}
+                  className="overflow-hidden relative z-10 h-52"
+                  style={{ background: project.imgBg, transform: 'translateZ(18px)' }}
                 >
-                  <h3 className="text-xl font-bold text-gray-900 leading-tight">
-                    {project.title}
-                  </h3>
-                  <p
-                    className="text-sm font-semibold mt-0.5"
-                    style={{
-                      background: 'linear-gradient(90deg, #ff7a00, #ff5252)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                    }}
-                  >
-                    {project.subtitle}
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className={`w-full h-full ${project.imgFit} transition-transform duration-500 ease-out group-hover:scale-105`}
+                    loading="lazy"
+                  />
+                </div>
+
+                {/* Body */}
+                <div className="flex flex-col gap-3 p-6 relative z-10 flex-1">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 leading-tight group-hover:text-brand-red transition-colors">
+                      {project.title}
+                    </h3>
+                    <p className="text-sm font-semibold mt-0.5 text-brand-gradient">
+                      {project.subtitle}
+                    </p>
+                  </div>
+
+                  <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">
+                    {project.description}
                   </p>
-                </motion.div>
 
-                {/* Animated divider */}
-                <motion.div
-                  className="h-px"
-                  style={{ background: 'rgba(0,0,0,0.06)' }}
-                  initial={{ scaleX: 0, originX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.4 + index * 0.15 }}
-                />
+                  <div className="h-px bg-gray-900/6 my-1" />
 
-                {/* Tech Stack */}
-                <div>
-                  <motion.p
-                    className="text-[9px] font-bold tracking-[0.2em] uppercase mb-2"
-                    style={{ color: '#9ca3af' }}
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.45 + index * 0.15 }}
-                  >
-                    TECH STACK
-                  </motion.p>
-                  <div className="flex flex-wrap gap-2">
-                    {project.techStack.map((tech, ti) => (
-                      <motion.span
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.techStack.map((tech) => (
+                      <span
                         key={tech}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium cursor-default"
-                        style={{
-                          background: 'rgba(255,122,0,0.07)',
-                          color: '#374151',
-                          border: '1px solid rgba(255,122,0,0.15)',
-                        }}
-                        initial={{ opacity: 0, scale: 0.7 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{
-                          duration: 0.35,
-                          delay: 0.55 + index * 0.15 + ti * 0.07,
-                          type: 'spring',
-                          stiffness: 280,
-                          damping: 18,
-                        }}
-                        whileHover={{
-                          scale: 1.12,
-                          background: 'rgba(255,122,0,0.18)',
-                          borderColor: 'rgba(255,122,0,0.45)',
-                          transition: { duration: 0.15 },
-                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-orange-500/8 text-gray-700 border border-orange-500/18 transition-transform duration-200 hover:scale-105"
                       >
-                        {techIcons[tech] && (
-                          <motion.span
-                            style={{ color: '#ff7a00' }}
-                            animate={{ rotate: [0, 8, -8, 0] }}
-                            transition={{
-                              duration: 3,
-                              repeat: Infinity,
-                              ease: 'easeInOut',
-                              delay: ti * 0.4,
-                            }}
-                          >
-                            {techIcons[tech]}
-                          </motion.span>
-                        )}
+                        {techIcons[tech] && <span className="text-brand-orange">{techIcons[tech]}</span>}
                         {tech}
-                      </motion.span>
+                      </span>
                     ))}
                   </div>
+
+                  {/* Quick Links */}
+                  <div className="flex items-center gap-3 mt-auto pt-4" onClick={(e) => e.stopPropagation()}>
+                    <MagneticButton
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[11px] font-bold text-white no-underline shadow-md"
+                      style={{ background: 'linear-gradient(135deg, #d96b43, #c85a32)' }}
+                    >
+                      <span>Live Demo</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </MagneticButton>
+                    <MagneticButton
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-light inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[11px] font-bold text-gray-700 hover:text-brand-red no-underline"
+                    >
+                      <Github className="w-3.5 h-3.5" />
+                      <span>Source</span>
+                    </MagneticButton>
+                  </div>
                 </div>
-              </div>
+              </TiltCard3D>
             </motion.div>
           ))}
         </div>
       </div>
+
+      {/* ════════════════ EXPANSION MODAL ════════════════ */}
+      <AnimatePresence>
+        {expandedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setExpandedProject(null)}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 bg-gray-900/45 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-elevated glass-specular max-w-2xl w-full overflow-hidden relative"
+            >
+              <button
+                type="button"
+                onClick={() => setExpandedProject(null)}
+                aria-label="Close project details"
+                className="glass-light absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center text-gray-700 hover:text-brand-red cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="h-56 sm:h-64 w-full" style={{ background: expandedProject.imgBg }}>
+                <img
+                  src={expandedProject.image}
+                  alt={expandedProject.title}
+                  className={`w-full h-full ${expandedProject.imgFit}`}
+                />
+              </div>
+
+              <div className="p-6 sm:p-8 flex flex-col gap-4">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-red">
+                    {expandedProject.subtitle}
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900 mt-1">
+                    {expandedProject.title}
+                  </h3>
+                </div>
+
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  {expandedProject.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {expandedProject.techStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-orange-500/10 text-gray-700 border border-orange-500/20"
+                    >
+                      {techIcons[tech] && <span className="text-brand-orange">{techIcons[tech]}</span>}
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a
+                    href={expandedProject.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-shimmer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white no-underline shadow-md"
+                    style={{ background: 'linear-gradient(135deg, #d96b43, #c85a32)' }}
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Visit Project
+                  </a>
+                  <a
+                    href={expandedProject.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-light inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-gray-700 hover:text-brand-red no-underline"
+                  >
+                    <Github className="w-3.5 h-3.5" />
+                    View on GitHub
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

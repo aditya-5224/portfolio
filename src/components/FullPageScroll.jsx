@@ -1,232 +1,356 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 
-export default function FullPageScroll({ children }) {
-  const [current, setCurrent]     = useState(0);
+const SECTION_HASHES = [
+  '#hero',
+  '#coding-stats',
+  '#projects',
+  '#skills',
+  '#education',
+  '#certifications',
+  '#connect',
+];
+
+const SECTION_LABELS = [
+  'Intro',
+  'Stats',
+  'Projects',
+  'Skills',
+  'Education',
+  'Certifications',
+  'Connect',
+];
+
+const TRANSITION_MS = 850;
+const LOCK_RELEASE_MS = 900;
+const WHEEL_THRESHOLD = 28;
+const TOUCH_THRESHOLD = 48;
+
+// Check if an element or ancestor can still scroll in the given vertical direction
+function getScrollableParent(el) {
+  let node = el;
+  while (node && node !== document.body) {
+    if (node.scrollHeight > node.clientHeight + 2) {
+      const overflowY = window.getComputedStyle(node).overflowY;
+      if (overflowY === 'auto' || overflowY === 'scroll') {
+        return node;
+      }
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+export default function FullPageScroll({ children, onSectionChange }) {
+  const slides = React.Children.toArray(children);
+  const total = slides.length;
+
+  const [current, setCurrent] = useState(0);
   const [animating, setAnimating] = useState(false);
-  const [direction, setDirection] = useState(1);   // 1 = forward, -1 = back
-  const containerRef  = useRef(null);
-  const touchStartY   = useRef(null);
-  const slides        = React.Children.toArray(children);
-  const total         = slides.length;
 
-  // ── Core navigation function ──────────────────────────────
-  // Guard: does nothing if already animating, already on that slide,
-  // or index is out of bounds.
-  // Sets direction, locks animating for exactly 900 ms, then unlocks.
-  const goTo = useCallback(
-    (next) => {
-      if (animating || next === current || next < 0 || next >= total) return;
-      setDirection(next > current ? 1 : -1);
-      setAnimating(true);
-      setCurrent(next);
-      setTimeout(() => setAnimating(false), 1050);
-    },
-    [animating, current, total]
-  );
+  // Refs prevent listener teardown/re-attachment on every slide transition
+  const currentRef = useRef(0);
+  const animatingRef = useRef(false);
+  const unlockTimerRef = useRef(null);
+  const wheelAccumRef = useRef(0);
+  const wheelResetRef = useRef(null);
+  const wheelCooldownUntilRef = useRef(0);
+  const touchStartYRef = useRef(null);
+  const touchScrollableRef = useRef(null);
+  const reducedMotionRef = useRef(false);
 
-  // ── Hash navigation synchronization ──
+  // Build hash-to-index map once per slide count
   const idToIndex = useMemo(() => {
     const map = {};
+    SECTION_HASHES.forEach((hash, idx) => {
+      if (idx < total) map[hash] = idx;
+    });
     slides.forEach((slide, i) => {
-      if (slide.props && slide.props.id) {
+      if (slide?.props?.id) {
         map[`#${slide.props.id}`] = i;
       }
     });
-    // Fallback static map based on component names or hierarchy
-    map['#coding-stats'] = 1;
-    map['#projects'] = 2;
-    map['#skills'] = 3;
-    map['#education'] = 4;
-    map['#certifications'] = 5;
-    map['#connect'] = 6;
     return map;
+  }, [slides, total]);
+
+  const indexToHash = useMemo(() => {
+    return slides.map((slide, i) => {
+      if (slide?.props?.id) return `#${slide.props.id}`;
+      return SECTION_HASHES[i] || `#section-${i + 1}`;
+    });
   }, [slides]);
 
+  // ── Core navigation (stable callback — never changes during scroll!) ──
+  const goTo = useCallback(
+    (next, { updateHash = true, instant = false } = {}) => {
+      const target = Math.max(0, Math.min(total - 1, next));
+      if (target === currentRef.current) return;
+      if (!instant && animatingRef.current) return;
+
+      const reduced = reducedMotionRef.current || instant;
+      currentRef.current = target;
+      setCurrent(target);
+
+      // Broadcast active section to Hero 3D / Navbar / Connect kitty
+      const hash = indexToHash[target];
+      window.dispatchEvent(
+        new CustomEvent('portfolio:sectionchange', {
+          detail: { index: target, hash },
+        })
+      );
+      onSectionChange?.(target, hash);
+
+      if (updateHash && hash && window.location.hash !== hash) {
+        window.history.replaceState(null, '', hash);
+      }
+
+      if (reduced) {
+        animatingRef.current = false;
+        setAnimating(false);
+        return;
+      }
+
+      animatingRef.current = true;
+      setAnimating(true);
+
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+      unlockTimerRef.current = setTimeout(() => {
+        animatingRef.current = false;
+        setAnimating(false);
+        unlockTimerRef.current = null;
+      }, LOCK_RELEASE_MS);
+    },
+    [total, indexToHash, onSectionChange]
+  );
+
+  // Track prefers-reduced-motion
   useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotionRef.current = mq.matches;
+    const onChange = (e) => {
+      reducedMotionRef.current = e.matches;
+    };
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+      if (wheelResetRef.current) clearTimeout(wheelResetRef.current);
+    };
+  }, []);
+
+  // ── Hash synchronization (mount + hashchange + anchor clicks) ──
+  useEffect(() => {
+    const applyHash = (hash, instant = false) => {
       if (hash && idToIndex[hash] !== undefined) {
-        goTo(idToIndex[hash]);
+        goTo(idToIndex[hash], { updateHash: false, instant });
       }
     };
-    window.addEventListener('hashchange', handleHash);
-    // Trigger on initial mount if a hash is present
-    handleHash();
-    return () => window.removeEventListener('hashchange', handleHash);
-  }, [idToIndex, goTo]);
 
-  // ── Wheel handler ─────────────────────────────────────────
-  // Smart boundary detection: if the wheel event originates inside
-  // an element that has overflow-y:auto/scroll AND still has scrollable
-  // content in the direction of the wheel, let the inner scroll happen
-  // naturally. Only intercept at the top/bottom boundary of that inner
-  // scroll, or when there is no inner scroll container at all.
+    if (window.location.hash) {
+      applyHash(window.location.hash, true);
+    } else {
+      window.dispatchEvent(
+        new CustomEvent('portfolio:sectionchange', {
+          detail: { index: 0, hash: indexToHash[0] },
+        })
+      );
+    }
+
+    const onHashChange = () => applyHash(window.location.hash, false);
+    const onAnchorClick = (e) => {
+      const anchor = e.target.closest?.('a[href^="#"]');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (href && idToIndex[href] !== undefined) {
+        e.preventDefault();
+        goTo(idToIndex[href], { updateHash: true });
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    document.addEventListener('click', onAnchorClick);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      document.removeEventListener('click', onAnchorClick);
+    };
+  }, [idToIndex, indexToHash, goTo]);
+
+  // ── Wheel handler (accumulates small trackpad deltas, prevents multi-skip!) ──
   useEffect(() => {
-    let wheelTimer = null;
-
-    const getScrollableParent = (el) => {
-      while (el && el !== document.body) {
-        const style     = window.getComputedStyle(el);
-        const overflowY = style.overflowY;
-        const scrollable = overflowY === 'auto' || overflowY === 'scroll';
-        if (scrollable && el.scrollHeight > el.clientHeight) return el;
-        el = el.parentElement;
-      }
-      return null;
-    };
-
     const onWheel = (e) => {
-      if (animating) return;
+      if (e.ctrlKey || e.metaKey) return; // Allow browser pinch-zoom
 
+      const now = performance.now();
       const scrollable = getScrollableParent(e.target);
 
       if (scrollable) {
-        const atTop    = scrollable.scrollTop <= 0;
+        const atTop = scrollable.scrollTop <= 1;
         const atBottom =
-          scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1;
+          scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 2;
 
-        // Still scrollable in this direction — let browser handle it
         if (e.deltaY > 0 && !atBottom) return;
-        if (e.deltaY < 0 && !atTop)    return;
-
-        // At boundary — take over
-        e.preventDefault();
-      } else {
-        e.preventDefault();
+        if (e.deltaY < 0 && !atTop) return;
       }
 
-      clearTimeout(wheelTimer);
-      wheelTimer = setTimeout(() => {
-        if (e.deltaY > 30)       goTo(current + 1);
-        else if (e.deltaY < -30) goTo(current - 1);
-      }, 50);
+      e.preventDefault();
+
+      // Prevent inertial trackpad tail from firing a second slide transition
+      if (animatingRef.current || now < wheelCooldownUntilRef.current) {
+        return;
+      }
+
+      // Normalize deltaMode (lines vs pixels)
+      const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      wheelAccumRef.current += delta;
+
+      if (wheelResetRef.current) clearTimeout(wheelResetRef.current);
+      wheelResetRef.current = setTimeout(() => {
+        wheelAccumRef.current = 0;
+      }, 140);
+
+      if (Math.abs(wheelAccumRef.current) >= WHEEL_THRESHOLD) {
+        const dir = wheelAccumRef.current > 0 ? 1 : -1;
+        wheelAccumRef.current = 0;
+        wheelCooldownUntilRef.current = now + LOCK_RELEASE_MS + 120;
+        goTo(currentRef.current + dir);
+      }
     };
 
     window.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       window.removeEventListener('wheel', onWheel);
-      clearTimeout(wheelTimer);
+      if (wheelResetRef.current) clearTimeout(wheelResetRef.current);
     };
-  }, [animating, current, goTo]);
+  }, [goTo]);
 
-  // ── Touch handler ─────────────────────────────────────────
-  // Same boundary logic as wheel: swipe navigates slides only when
-  // the inner scrollable container is already at its top or bottom.
+  // ── Touch handler (smart inner-scroll boundary detection) ──
   useEffect(() => {
-    const touchScrollableRef = { el: null };
-
-    const getScrollableParent = (el) => {
-      while (el && el !== document.body) {
-        const style     = window.getComputedStyle(el);
-        const overflowY = style.overflowY;
-        if (
-          (overflowY === 'auto' || overflowY === 'scroll') &&
-          el.scrollHeight > el.clientHeight
-        ) return el;
-        el = el.parentElement;
-      }
-      return null;
-    };
-
     const onTouchStart = (e) => {
-      touchStartY.current    = e.touches[0].clientY;
-      touchScrollableRef.el  = getScrollableParent(e.target);
+      if (e.touches.length !== 1) return;
+      touchStartYRef.current = e.touches[0].clientY;
+      touchScrollableRef.current = getScrollableParent(e.target);
     };
 
     const onTouchEnd = (e) => {
-      if (touchStartY.current === null) return;
-      const diff       = touchStartY.current - e.changedTouches[0].clientY;
-      const scrollable = touchScrollableRef.el;
-
-      if (scrollable) {
-        const atTop    = scrollable.scrollTop <= 0;
-        const atBottom =
-          scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1;
-        if (diff > 50  && atBottom) goTo(current + 1);
-        if (diff < -50 && atTop)    goTo(current - 1);
-      } else {
-        if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+      if (touchStartYRef.current === null) return;
+      if (animatingRef.current) {
+        touchStartYRef.current = null;
+        touchScrollableRef.current = null;
+        return;
       }
 
-      touchStartY.current   = null;
-      touchScrollableRef.el = null;
+      const diff = touchStartYRef.current - e.changedTouches[0].clientY;
+      const scrollable = touchScrollableRef.current;
+
+      if (Math.abs(diff) > TOUCH_THRESHOLD) {
+        if (scrollable) {
+          const atTop = scrollable.scrollTop <= 2;
+          const atBottom =
+            scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 2;
+          if (diff > 0 && atBottom) goTo(currentRef.current + 1);
+          else if (diff < 0 && atTop) goTo(currentRef.current - 1);
+        } else {
+          goTo(currentRef.current + (diff > 0 ? 1 : -1));
+        }
+      }
+
+      touchStartYRef.current = null;
+      touchScrollableRef.current = null;
     };
 
-    window.addEventListener('touchstart', onTouchStart);
-    window.addEventListener('touchend',   onTouchEnd);
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchend',   onTouchEnd);
+      window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [current, goTo]);
+  }, [goTo]);
 
-  // ── Keyboard handler ──────────────────────────────────────
+  // ── Keyboard navigation (skips inputs/textareas so typing works normally!) ──
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') goTo(current + 1);
-      if (e.key === 'ArrowUp'   || e.key === 'PageUp')   goTo(current - 1);
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault();
+        goTo(currentRef.current + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        goTo(currentRef.current - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goTo(total - 1);
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [current, goTo]);
 
-  // ── Render ────────────────────────────────────────────────
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [goTo, total]);
+
   return (
     <div
-      ref={containerRef}
       style={{
-        position:   'fixed',
-        inset:      0,
-        overflow:   'hidden',
-        perspective:'1200px',   // enables 3D transforms on children
+        position: 'fixed',
+        inset: 0,
+        overflow: 'hidden',
+        perspective: '1300px',
+        background: '#fcfcfd',
       }}
     >
       {/* ── Slides ── */}
       {slides.map((slide, i) => {
-        const offset    = i - current;
-        const isVisible = Math.abs(offset) <= 1;
+        const offset = i - current;
+        const isCurrent = offset === 0;
+        const isAdjacent = Math.abs(offset) === 1;
+        const shouldRenderVisible = isCurrent || isAdjacent;
 
-        // Default = hidden slide far below
-        let translateY = '100vh';
+        let translateY = '100%';
         let translateZ = '0px';
-        let rotateX    = '0deg';
-        let opacity    = 1;
-        let zIndex     = 5;
+        let rotateX = '0deg';
+        let opacity = 1;
+        let zIndex = 5;
 
-        if (offset === 0) {
-          // ACTIVE slide — full position, fully visible
-          translateY = '0';
+        if (isCurrent) {
+          translateY = '0%';
           translateZ = '0px';
-          rotateX    = '0deg';
-          opacity    = 1;
-          zIndex     = 10;
+          rotateX = '0deg';
+          opacity = 1;
+          zIndex = 10;
         } else if (offset < 0) {
-          // PREVIOUS slide — recedes backward and upward, fades out
-          translateY = '-60px';
-          translateZ = '-300px';
-          rotateX    = '-8deg';
-          opacity    = 0;
-          zIndex     = 5;
+          translateY = '-8%';
+          translateZ = '-240px';
+          rotateX = '-6deg';
+          opacity = 0;
+          zIndex = 4;
         }
-        // offset > 0 uses the default (waits below, full opacity, ready to rise)
 
         return (
           <div
             key={i}
+            aria-hidden={!isCurrent}
             style={{
-              position:           'absolute',
-              inset:              0,
-              width:              '100%',
-              height:             '100%',
-              transformOrigin:    'center bottom',
-              transform:          `translateY(${translateY}) translateZ(${translateZ}) rotateX(${rotateX})`,
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              transformOrigin: 'center bottom',
+              transform: `translate3d(0, ${translateY}, ${translateZ}) rotateX(${rotateX})`,
               opacity,
-              zIndex:             isVisible ? zIndex : -1,
-              // Apply transition ONLY while animating to avoid flicker on mount
+              zIndex: shouldRenderVisible ? zIndex : -1,
+              pointerEvents: isCurrent ? 'auto' : 'none',
+              visibility: shouldRenderVisible || animating ? 'visible' : 'hidden',
               transition: animating
-                ? 'transform 1.0s cubic-bezier(0.76, 0, 0.24, 1), opacity 1.0s cubic-bezier(0.76, 0, 0.24, 1)'
+                ? `transform ${TRANSITION_MS}ms cubic-bezier(0.76, 0, 0.24, 1), opacity ${TRANSITION_MS}ms cubic-bezier(0.76, 0, 0.24, 1)`
                 : 'none',
-              willChange:         'transform, opacity',
+              willChange: animating && shouldRenderVisible ? 'transform, opacity' : 'auto',
               backfaceVisibility: 'hidden',
             }}
           >
@@ -235,68 +359,61 @@ export default function FullPageScroll({ children }) {
         );
       })}
 
-      {/* ── Navigation Dots (right side, vertically centered) ── */}
+      {/* ── Navigation Dots (Glass pill rail, right side) ── */}
       <nav
+        aria-label="Section navigation"
+        className="glass-light hidden sm:flex flex-col items-center gap-2.5 py-3 px-2 rounded-full"
         style={{
-          position:       'fixed',
-          right:          '2rem',
-          top:            '50%',
-          transform:      'translateY(-50%)',
-          zIndex:         100,
-          display:        'flex',
-          flexDirection:  'column',
-          gap:            '12px',
-          alignItems:     'center',
+          position: 'fixed',
+          right: '1.25rem',
+          top: '50%',
+          transform: 'translateY(-50%)',
+          zIndex: 100,
         }}
       >
         {slides.map((_, i) => {
-          const isLightSlide = current === 1 || current === 3 || current === 4;
+          const isActive = i === current;
+          const label = SECTION_LABELS[i] || `Section ${i + 1}`;
           return (
             <button
               key={i}
+              type="button"
               onClick={() => goTo(i)}
-              title={`Go to slide ${i + 1}`}
+              title={label}
+              aria-label={`Go to ${label}`}
+              aria-current={isActive ? 'true' : undefined}
+              className="group relative flex items-center justify-center p-0 border-0 cursor-pointer outline-none"
               style={{
-                // Active dot = tall pill  |  Inactive dot = small circle
-                width:        i === current ? '10px'  : '8px',
-                height:       i === current ? '32px'  : '8px',
-                borderRadius: i === current ? '5px'   : '50%',
-                background:   i === current 
-                  ? '#ff5252' 
-                  : (isLightSlide ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.35)'),
-                border:       isLightSlide 
-                  ? '2px solid rgba(0,0,0,0.05)' 
-                  : '2px solid rgba(255,255,255,0.08)',
-                cursor:       'pointer',
-                // Spring cubic-bezier gives a satisfying overshoot on expand
-                transition:   'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                padding:      0,
-                outline:      'none',
-                boxShadow:    i === current ? '0 0 12px rgba(255,82,82,0.4), 0 0 0 3px rgba(255,82,82,0.15)' : 'none',
+                width: isActive ? '8px' : '7px',
+                height: isActive ? '26px' : '7px',
+                borderRadius: '999px',
+                background: isActive ? '#ff5252' : 'rgba(17, 24, 39, 0.22)',
+                boxShadow: isActive ? '0 0 12px rgba(255, 82, 82, 0.45)' : 'none',
+                transition: 'all 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)',
               }}
-            />
+            >
+              <span className="pointer-events-none absolute right-5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-700 opacity-0 translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 glass-light">
+                {label}
+              </span>
+            </button>
           );
         })}
       </nav>
 
       {/* ── Slide counter (bottom-right) ── */}
       <div
+        className="glass-light hidden sm:flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold tracking-[0.18em] text-gray-600 pointer-events-none select-none"
         style={{
-          position:      'fixed',
-          bottom:        '2rem',
-          right:         '2.5rem',
-          zIndex:        100,
-          fontFamily:    'serif',
-          fontSize:      '12px',
-          letterSpacing: '2px',
-          color:         (current === 1 || current === 3 || current === 4) 
-            ? 'rgba(0,0,0,0.35)' 
-            : 'rgba(255,255,255,0.4)',
-          mixBlendMode:  'normal',
-          pointerEvents: 'none',
+          position: 'fixed',
+          bottom: '1.75rem',
+          right: '1.5rem',
+          zIndex: 100,
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
-        {String(current + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        <span className="text-brand-red">{String(current + 1).padStart(2, '0')}</span>
+        <span className="text-gray-300">/</span>
+        <span>{String(total).padStart(2, '0')}</span>
       </div>
     </div>
   );

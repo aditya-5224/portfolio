@@ -1,46 +1,36 @@
-
 # Aditya Yadav - Portfolio Website
 
-A modern, fully-responsive portfolio website showcasing professional experience, projects, skills, education, and certifications. Built with React and Vite, featuring smooth animations and interactive 3D elements.
+A modern, responsive portfolio website showcasing live coding statistics, projects, technical skills, education, certifications, and interactive contact features. Built with React, Vite, Tailwind CSS, Motion, and an Express/Serverless Codolio stats backend.
+
+---
 
 ## ✨ Features
 
-- **Responsive Design**: Fully optimized for desktop, tablet, and mobile devices
-- **Smooth Animations**: Framer Motion animations for enhanced user experience
-- **3D Visualizations**: Three.js integration for interactive 3D elements
-- **Modern UI**: Tailwind CSS for clean, modern styling
-- **Fast Performance**: Vite for lightning-fast development and build times
-- **Dynamic Content**: JSON-based data structure for easy content updates
-- **Contact Integration**: Direct email and social media links
-- **Professional Sections**: 
-  - Hero section with personal introduction
-  - Experience timeline
-  - Skills categorization
-  - Project showcase
-  - Education details
-  - Certifications
-  - Navigation bar
+- **Full-Page Slide Navigation (`FullPageScroll`)**: Smooth vertical full-page section transitions with mouse wheel, touch swipe, inner-scroll boundary detection, and URL hash synchronization (`#coding-stats`, `#projects`, `#skills`, `#education`, `#certifications`, `#connect`).
+- **Auto-Hiding Floating Navbar**: Glassmorphic bottom pill navigation bar that hides on scroll down, reveals on scroll up, and includes a quick-connect menu (Email & WhatsApp).
+- **Live Coding Stats Dashboard (`CodingStats`)**: Fetches real-time Codolio profile metrics from `/api/codolio/stats` (auto-polling every 60 seconds) across LeetCode, Codeforces, GeeksforGeeks, and HackerRank, with 3D tilt cards, streaks, contest ratings, and activity heatmaps.
+- **Interactive 3D UI & Animations**: Powered by `motion/react` and 3D perspective tilt cards, including a cursor-tracking interactive 3D Kitty in the `Connect` section.
+- **Project Showcase**: Highlights featured projects (*Career Compass*, *Helping Bug*) with live links, GitHub repositories, status badges, and tech stack icons.
+- **Data-Driven Content**: Portfolio details (personal info, skills, education, certifications, experience) are managed via `src/components/statiData/staticData.json`.
+- **Multi-Environment Stats API**: Serves `/api/codolio/stats` seamlessly in Vite dev/preview (`vite.config.ts`), standalone Node/Express (`server.js`), and serverless deployments (`api/codolio/stats.js`), plus scheduled/manual static sync to `public/data/stats.json`.
 
 ---
 
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **React 19**: Modern UI library with hooks
-- **Vite 6.4**: Next-generation build tool
-- **Tailwind CSS 4**: Utility-first CSS framework
-- **Framer Motion**: Production-ready animation library
-- **Three.js**: 3D graphics library
-- **JavaScript**: Core language
+- **React 19** & **React DOM 19**
+- **Vite 6.2** (with custom `codolioLiveStatsPlugin` middleware)
+- **Tailwind CSS 4** (`@tailwindcss/vite`)
+- **Motion (`motion/react`)**: Smooth animations, spring physics, and interactive transitions
+- **Lucide React**: Iconography
 
-### Build & Development
-- **Node.js**: Runtime environment
-- **npm**: Package manager
-- **Vite config**: Optimized bundling and HMR
-
-### Design & Styling
-- **Tailwind CSS**: Responsive utility classes
-- **Custom CSS**: Additional styling and animations
+### Backend & Automation
+- **Express 4**: Production static server and `/api/codolio/stats` endpoint
+- **Axios**: Codolio API client
+- **node-cron**: Automated midnight UTC/configured-timezone stats synchronization
+- **dotenv**: Environment variable management
+- **Vercel Serverless Handler** (`api/codolio/stats.js`)
 
 ---
 
@@ -48,94 +38,75 @@ A modern, fully-responsive portfolio website showcasing professional experience,
 
 ```
 portfolio/
+├── api/
+│   └── codolio/
+│       └── stats.js               # Serverless handler for /api/codolio/stats
+├── public/
+│   ├── data/
+│   │   └── stats.json             # Synced Codolio stats snapshot
+│   └── *.png / *.jpg              # Project thumbnails, logos, and illustrations
+├── scripts/
+│   ├── codolio-service.js         # Codolio API client & response transformer
+│   ├── cron-sync.js               # Daily midnight cron scheduler (node-cron)
+│   ├── prebuild-sync.js           # Pre-build stats sync helper
+│   └── sync-stats.js              # Manual sync script -> public/data/stats.json
 ├── src/
 │   ├── components/
-│   │   ├── Navbar.js              # Navigation bar component
-│   │   ├── Hero.js                # Hero/banner section
-│   │   ├── Experience.js          # Work experience section
-│   │   ├── Projects.js            # Projects showcase
-│   │   ├── Skills.js              # Technical skills display
-│   │   ├── Education.js           # Education information
+│   │   ├── statiData/
+│   │   │   └── staticData.json    # Portfolio content (personalInfo, skills, education, etc.)
 │   │   ├── Certifications.js      # Certifications section
-│   │   └── statiData/
-│   │       └── staticData.json    # All portfolio content
-│   ├── App.js                     # Main application component
-│   ├── main.js                    # React entry point
-│   └── index.css                  # Global styles
+│   │   ├── CodingStats.js         # Live Codolio coding stats dashboard
+│   │   ├── Connect.js             # Contact section with interactive 3D kitty
+│   │   ├── Education.js           # Education details section
+│   │   ├── Experience.js          # Experience section (optional, currently commented in App.js)
+│   │   ├── FullPageScroll.jsx     # Full-page vertical slide container & hash sync
+│   │   ├── Hero.js                # Hero/banner section
+│   │   ├── Navbar.js              # Floating auto-hide bottom navigation bar
+│   │   ├── Projects.js            # Projects showcase with tech stack badges
+│   │   └── Skills.js              # Categorized technical skills section
+│   ├── App.js                     # Root application & section composition
+│   ├── index.css                  # Global styles & Tailwind CSS setup
+│   └── main.js                    # React entry point
+├── .env                           # Local environment variables (e.g., CODOLIO_TOKEN)
 ├── index.html                     # HTML entry point
-├── package.json                   # Project dependencies
-├── vite.config.ts                 # Vite configuration
-├── tsconfig.json                  # TypeScript config
-└── README.md                      # This file
+├── metadata.json                  # Project metadata
+├── package.json                   # Dependencies and npm scripts
+├── server.js                      # Express server for dist/ and /api/codolio/stats
+├── tailwind.config.js             # Tailwind CSS configuration
+├── tsconfig.json                  # TypeScript/JSX compiler configuration
+├── vite.config.ts                 # Vite configuration + live Codolio middleware
+└── README.md                      # Project documentation
 ```
 
 ---
 
-## 📋 Content Structure
+## 🧩 Component & Architecture Overview
 
-### Personal Information
-- **Name**: Aditya Yadav
-- **Title**: Full-Stack Developer
-- **Role**: Computer Science Student
-- **Contact**: 
-  - Email: yad.tya5224@gmail.com
-  - Phone: 7068731914
-  - LinkedIn: linkedin.com/in/aditya-yadav-10a16737a
-  - GitHub: github.com/aditya-5224
-
-### Experience Highlights
-- **DSA & Problem Solving Practitioner** (2025 - Present)
-  - 260+ LeetCode problems solved (160 Easy, 95 Medium, 9 Hard)
-  - LeetCode contest rating: 1464 (Top 56.66%)
-  - 195+ active days on LeetCode with max 33-day streak
-  - 54 Codeforces problems solved
-  - 99 GeeksforGeeks problems solved
-  - 496+ submissions in the past year
-
-### Education
-- **Bachelor of Technology in Computer Science**
-  - Pranveer Singh Institute of Technology, Kanpur, Uttar Pradesh
-  - Expected Graduation: 2029
-
-### Certifications
-1. **McKinsey Forward Program** - McKinsey & Company (March 2025)
-2. **Software Engineering Job Simulation** - JPMorgan Chase & Co./Forage (October 2025)
-3. **Data Analytics Job Simulation** - Deloitte/Forage (September 2025)
-
-### Skills Categories
-- **Programming**: Python, JavaScript, Node.js, C, C++, Java, Perl, HTML, CSS
-- **Distributed Systems**: Scalability, Fault-tolerance, Distributed Storage, Redis Cluster, Kafka
-- **Web Technologies**: React, Express, RESTful APIs
-- **Backend**: Node.js, Express, FastAPI, JWT Authentication
-- **Databases**: MongoDB, Redis, Relational Databases
-- **Tools**: Git, GitHub, VS Code, Docker, Framer Motion, Three.js, Streamlit
-- **CS Fundamentals**: OOD, Algorithm Design, Data Structures, System Design
-- **Other**: Agile, Debugging, Unit Testing, Code Review, Workflow Automation
-
-### Projects
-1. **Enterprise Payment Integration Platform**
-   - Tech: Node.js, Express, MongoDB, Redis, Kafka, Docker, JWT
-   - Built for 1M+ concurrent users with horizontal scaling
-
-2. **Cloud Burst Prediction System**
-   - Tech: Python, FastAPI, Redis, Docker, Streamlit, ML models
-   - 493 advanced time-series features engineered
-
-3. **Portfolio Website**
-   - Tech: React, Node.js, Express, MongoDB, Framer Motion, Three.js
-   - 3D animations with secure REST APIs
+| Component / Module | Purpose |
+|---|---|
+| `src/App.js` | Loads `staticData.json` and composes `Navbar` and `FullPageScroll` sections (`Hero`, `CodingStats`, `Projects`, `Skills`, `Education`, `Certifications`, `Connect`). |
+| `src/components/FullPageScroll.jsx` | Handles full-screen slide transitions, wheel/touch boundary detection, and `#hash` navigation. |
+| `src/components/Navbar.js` | Bottom-centered floating navbar with auto-hide on scroll and quick Email/WhatsApp links. |
+| `src/components/Hero.js` | Personal introduction, resume/profile picture support, and social links. |
+| `src/components/CodingStats.js` | Polls `/api/codolio/stats` every 60s and renders platform stats, streaks, ratings, and heatmaps. |
+| `src/components/Projects.js` | Displays featured projects with 3D/hover interactions, status badges, and tech stack icons. |
+| `src/components/Skills.js` | Renders categorized technical skills from `staticData.json`. |
+| `src/components/Education.js` | Displays degree, institution, and graduation timeline. |
+| `src/components/Certifications.js` | Showcases certifications and issuing organizations. |
+| `src/components/Connect.js` | Contact section featuring a 3D tilt card and an interactive cursor-tracking 3D Kitty. |
+| `scripts/codolio-service.js` | Fetches and normalizes Codolio user & platform profile data into the frontend schema. |
 
 ---
 
 ## 🚀 Installation & Setup
 
 ### Prerequisites
-- Node.js (v16 or higher)
-- npm (v8 or higher)
+- Node.js (v18 or higher recommended)
+- npm
 
 ### Steps
 
-1. **Clone or navigate to the project directory**:
+1. **Navigate to the project directory**:
    ```bash
    cd portfolio
    ```
@@ -145,204 +116,97 @@ portfolio/
    npm install
    ```
 
-3. **Start the development server**:
+3. **Configure environment variables**:
+   Create or update `.env` in the project root:
+   ```env
+   CODOLIO_TOKEN=your_codolio_bearer_token
+   PORT=3001
+   CRON_TIMEZONE=UTC
+   ```
+
+4. **Start the development server**:
    ```bash
    npm run dev
    ```
-   The app will be available at: `http://localhost:3000` or `http://localhost:3001` (if port 3000 is in use)
+   The app runs on `http://localhost:3000` with `/api/codolio/stats` served by Vite middleware.
 
-4. **Build for production**:
+5. **Build for production**:
    ```bash
    npm run build
    ```
 
-5. **Run the live stats server**:
+6. **Run the production Express server**:
    ```bash
    npm run start
    ```
-   This serves the built app and the live `/api/codolio/stats` endpoint that reads `CODOLIO_TOKEN` from your local environment.
-
-6. **Lint TypeScript**:
-   ```bash
-   npm run lint
-   ```
-
----
-
-## 📝 Updating Content
-
-All portfolio content is stored in **`src/components/statiData/staticData.json`**. To update your portfolio:
-
-1. Open `staticData.json`
-2. Update relevant sections:
-   - `personalInfo`: Your contact details and summary
-   - `experience`: Work experience and achievements
-   - `education`: Educational background
-   - `certifications`: Certifications and credentials
-   - `skills`: Categorized technical skills
-   - `projects`: Portfolio projects with descriptions
-
-3. Save the file - changes will auto-reload in the browser (HMR enabled)
-
-### Example: Adding a New Skill
-```json
-"skills": {
-  "programming": ["Python", "JavaScript", "Node.js", "..."]
-}
-```
-
----
-
-## 🎨 Component Overview
-
-### Navbar
-- Navigation links to all major sections
-- Responsive hamburger menu for mobile
-- Smooth scroll navigation
-
-### Hero
-- Eye-catching introduction banner
-- Personal branding and call-to-action
-- Links to GitHub and LinkedIn
-
-### Experience
-- Timeline of professional achievements
-- Detailed highlights of DSA and problem-solving journey
-- Motivation and impact metrics
-
-### Skills
-- Organized by categories (programming, web, backend, etc.)
-- Visual skill tags
-- Easy to scan and reference
-
-### Projects
-- Featured project showcase
-- Technology tags for each project
-- Detailed project descriptions
-
-### Education
-- Degree information
-- Institution and expected graduation date
-
-### Certifications
-- Achievement certificates and completions
-- Issuing organizations
-- Dates and descriptions
-
----
-
-## 🎯 Key Highlights
-
-✅ **Strong DSA Foundation**: 260+ problems solved across multiple platforms
-✅ **Competitive Coding**: Active participation with proven rankings
-✅ **Modern Tech Stack**: React, Node.js, MongoDB, Redis, Kafka
-✅ **Full-Stack Capabilities**: Frontend to backend development
-✅ **Problem Solver**: Distributed systems, scalability, microservices
-✅ **Continuous Learner**: Certifications from McKinsey, JPMorgan Chase, Deloitte
-
----
-
-## 📱 Responsive Design
-
-The portfolio is fully responsive and optimized for:
-- **Desktop** (1920px and above)
-- **Laptop** (1024px - 1919px)
-- **Tablet** (768px - 1023px)
-- **Mobile** (below 768px)
-
----
-
-## 🔧 Customization
-
-### Styling
-- Global styles: `src/index.css`
-- Component styles: Tailwind utility classes
-- Theme colors defined in Tailwind config
-
-### Animations
-- Entry animations on page scroll (Framer Motion)
-- Hover effects on interactive elements
-- Smooth transitions between sections
-
-### Colors
-- **Primary Red**: #ff5252 (brand color)
-- **Background**: White and light grays
-- **Text**: Dark gray and black
+   Serves the built `dist/` bundle and the live `/api/codolio/stats` endpoint on `http://localhost:3001` (or `PORT`).
 
 ---
 
 ## 📦 Available Scripts
 
 ```bash
-# Development server
+# Start Vite development server (port 3000) with live Codolio middleware
 npm run dev
 
-# Production build
+# Build production bundle into dist/
 npm run build
 
-# Preview production build
+# Start Express production server (serves dist/ + /api/codolio/stats)
+npm run start
+
+# Preview production build with Vite
 npm run preview
 
-# Clean build artifacts
+# Remove dist/ build artifacts
 npm run clean
 
-# Lint TypeScript
+# Type-check with TypeScript
 npm run lint
 
 # Manually sync Codolio stats to public/data/stats.json
 npm run sync:stats
 
-# Start the midnight cron runner
+# Start the daily midnight Codolio sync cron runner
 npm run sync:stats:cron
 ```
 
 ---
 
-## 📊 Automated Coding Stats Sync
+## 📊 Codolio Stats Architecture & Sync
 
-This portfolio uses a Node cron runner for automated Codolio sync:
+The portfolio supports both **live API fetching** and **static snapshot syncing**:
 
-1. Script: `scripts/sync-stats.js`
-2. Output file: `public/data/stats.json`
-3. Scheduler: `scripts/cron-sync.js`
+1. **Live Endpoint (`/api/codolio/stats`)**:
+   - **Dev / Preview**: Handled by `codolioLiveStatsPlugin` in `vite.config.ts`.
+   - **Node / Express**: Handled by `server.js`.
+   - **Serverless (Vercel)**: Handled by `api/codolio/stats.js` with `Cache-Control: s-maxage=60, stale-while-revalidate=300`.
+   - All three share `fetchCodolioStats` from `scripts/codolio-service.js`.
 
-### How it works
+2. **Static Snapshot Sync (`public/data/stats.json`)**:
+   - **Manual**: Run `npm run sync:stats` (`scripts/sync-stats.js`).
+   - **Scheduled**: Run `npm run sync:stats:cron` (`scripts/cron-sync.js`) to sync daily at `0 0 * * *` (configurable via `CRON_TIMEZONE`).
+   - **Pre-build**: `scripts/prebuild-sync.js` can sync stats before builds when `CODOLIO_TOKEN` is set.
 
-- The cron runner waits and runs every day at midnight UTC (`0 0 * * *`).
-- It reads `CODOLIO_TOKEN` from your local environment or runtime environment.
-- It fetches latest stats from `https://api.codolio.com/user`.
+---
 
-### Local run
+## 📝 Updating Portfolio Content
 
-Set your environment variable and run:
+Static content is stored in **`src/components/statiData/staticData.json`**. Update `personalInfo`, `experience`, `education`, `certifications`, or `skills` and save—Vite HMR will reload changes automatically in development.
 
-```bash
-# macOS/Linux
-CODOLIO_TOKEN=your_token_here npm run sync:stats
-
-# Windows PowerShell
-$env:CODOLIO_TOKEN="your_token_here"; npm run sync:stats
-
-# Keep syncing every midnight while the process stays alive
-npm run sync:stats:cron
-```
+Featured projects are configured in **`src/components/Projects.js`**.
 
 ---
 
 ## 🌍 Deployment
 
-To deploy this portfolio:
-
 1. **Build the project**:
    ```bash
    npm run build
    ```
-
-2. **Deploy the `dist` folder** to your hosting platform:
-   - Vercel
-   - Netlify
-   - GitHub Pages
-   - Any static hosting service
+2. **Deploy**:
+   - **Vercel**: Deploy directly—`api/codolio/stats.js` is automatically exposed as `/api/codolio/stats` (set `CODOLIO_TOKEN` in project environment variables).
+   - **Node Hosting**: Run `npm run build` and `npm run start` (`server.js`).
 
 ---
 
@@ -352,27 +216,3 @@ To deploy this portfolio:
 - **Phone**: 7068731914
 - **LinkedIn**: [linkedin.com/in/aditya-yadav-10a16737a](https://linkedin.com/in/aditya-yadav-10a16737a)
 - **GitHub**: [github.com/aditya-5224](https://github.com/aditya-5224)
-
----
-
-## 📄 License
-
-This portfolio project is personal and created for showcasing professional work.
-
----
-
-## 🎓 About Aditya Yadav
-
-Dedicated Computer Science student with hands-on project experience designing and building innovative technologies in distributed computing environments. Proficient in Computer Science fundamentals including Object-Oriented Design (OOD), algorithm design, and complexity analysis. Proven ability to create scalable, fault-tolerant solutions for large-scale distributed systems, including microservices and RESTful APIs.
-
-**Key Interests**: 
-- Distributed Systems & Scalability
-- Competitive Programming & DSA
-- Full-Stack Development
-- System Design
-- Problem Solving
-
----
-
-**Last Updated**: March 2026
-**Version**: 1.0.0

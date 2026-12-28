@@ -1,5 +1,6 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { TiltCard3D } from './ui/GlassUI.js';
 
 // Skill Icons mapping standard SVGs
 const SkillIcon = ({ name, size = 32 }) => {
@@ -39,7 +40,7 @@ const SkillIcon = ({ name, size = 32 }) => {
       </svg>
     ),
     react: (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className="animate-[spin_20s_linear_infinite]">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className="animate-[spin_22s_linear_infinite]">
         <circle cx="12" cy="12" r="2.5" fill="#61DAFB" />
         <path d="M12 7C14.7614 7 17 9.23858 17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7Z" stroke="#61DAFB" strokeWidth="1.2" />
         <ellipse cx="12" cy="12" rx="11" ry="4.2" stroke="#61DAFB" strokeWidth="1.2" />
@@ -156,25 +157,28 @@ const SkillIcon = ({ name, size = 32 }) => {
         <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM11.5 15.5C9.5 15.5 8 14 8 12C8 10 9.5 8.5 11.5 8.5C13.5 8.5 15 10 15 12C15 14 13.5 15.5 11.5 15.5Z" fill="#00758F" />
         <path d="M12.1 5.5C14.1 5.5 17 8 17 11C17 14 14.9 16.5 12.1 16.5C10.5 16.5 9 15 9 13.1C9 11.2 10.5 9.8 12.1 9.8C13.7 9.8 15 11.1 15 12.8C15 14.5 13.7 15.5 12.1 15.5" fill="#F29111" />
       </svg>
-    )
+    ),
   };
-  return icons[name.toLowerCase().replace(/[^a-z0-9]/g, '')] || (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="10" fill="#ccc" />
-      <text x="12" y="15" fill="white" fontSize="8" fontWeight="bold" textAnchor="middle">{name.slice(0, 2).toUpperCase()}</text>
-    </svg>
+  return (
+    icons[name.toLowerCase().replace(/[^a-z0-9]/g, '')] || (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" fill="#ccc" />
+        <text x="12" y="15" fill="white" fontSize="8" fontWeight="bold" textAnchor="middle">
+          {name.slice(0, 2).toUpperCase()}
+        </text>
+      </svg>
+    )
   );
 };
 
-// Technology theme colors mapping for rings and highlights
 const techThemeColors = {
   html5: '#e34f26',
   css3: '#1572b6',
   sass: '#cf649a',
-  javascript: '#f7df1e',
+  javascript: '#eab308',
   typescript: '#3178c6',
-  react: '#61dafb',
-  nextjs: '#000000',
+  react: '#06b6d4',
+  nextjs: '#111827',
   nodejs: '#339933',
   express: '#353535',
   mongodb: '#47a248',
@@ -185,114 +189,100 @@ const techThemeColors = {
   git: '#f05032',
   github: '#181717',
   docker: '#2496ed',
-  firebase: '#ffc107',
+  firebase: '#f59e0b',
   vscode: '#007acc',
   clerk: '#6c47ff',
   sql: '#00758f',
-  mysql: '#00758f'
+  mysql: '#00758f',
 };
 
-// 3D Card Tilt Component
-const TiltCard = ({ children, className }) => {
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
-  const cardRef = useRef(null);
+const TABS = [
+  { id: 'all', label: 'All Skills' },
+  { id: 'frontend', label: 'Frontend' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'tools', label: 'Tools' },
+];
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const card = cardRef.current;
-    const rect = card.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left - width / 2;
-    const mouseY = e.clientY - rect.top - height / 2;
-    
-    const maxRotate = 8;
-    const rX = -(mouseY / (height / 2)) * maxRotate;
-    const rY = (mouseX / (width / 2)) * maxRotate;
-    
-    setRotateX(rX);
-    setRotateY(rY);
-  };
-
-  const handleMouseLeave = () => {
-    setRotateX(0);
-    setRotateY(0);
-  };
-
-  return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={className}
-      style={{
-        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-        transition: 'transform 0.1s ease-out, box-shadow 0.1s ease-out',
-        transformStyle: 'preserve-3d',
-      }}
-    >
-      <div style={{ transform: 'translateZ(20px)', transformStyle: 'preserve-3d' }}>
-        {children}
-      </div>
-    </motion.div>
-  );
+const SKILL_CATEGORIES = {
+  frontend: [
+    { name: 'HTML5', percentage: 95 },
+    { name: 'CSS3', percentage: 90 },
+    { name: 'SASS', percentage: 85 },
+    { name: 'JavaScript', percentage: 90 },
+    { name: 'TypeScript', percentage: 75 },
+    { name: 'React', percentage: 90 },
+    { name: 'Next.js', percentage: 75 },
+  ],
+  backend: [
+    { name: 'Node.js', percentage: 90 },
+    { name: 'Express', percentage: 85 },
+    { name: 'MongoDB', percentage: 90 },
+    { name: 'PostgreSQL', percentage: 65 },
+    { name: 'GraphQL', percentage: 60 },
+    { name: 'Java', percentage: 60 },
+    { name: 'Python', percentage: 60 },
+  ],
+  tools: [
+    { name: 'Git', percentage: 90 },
+    { name: 'GitHub', percentage: 90 },
+    { name: 'Docker', percentage: 70 },
+    { name: 'Firebase', percentage: 80 },
+    { name: 'VS Code', percentage: 95 },
+    { name: 'Clerk', percentage: 90 },
+    { name: 'SQL', percentage: 90 },
+    { name: 'MySQL', percentage: 90 },
+  ],
 };
 
-// Skill Card Progress Bar Component
-const SkillCard = ({ name, percentage }) => {
-  const [width, setWidth] = useState(0);
+const ALL_SKILLS = [
+  'HTML5', 'CSS3', 'SASS', 'JavaScript', 'TypeScript', 'React', 'Next.js',
+  'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'GraphQL', 'Java', 'Python',
+  'Git', 'GitHub', 'Docker', 'Firebase', 'VS Code', 'Clerk', 'SQL', 'MySQL',
+];
+
+const ROW_1 = ALL_SKILLS.slice(0, 11);
+const ROW_2 = ALL_SKILLS.slice(11);
+
+function SkillCard({ name, percentage }) {
   const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
   const themeColor = techThemeColors[key] || '#ff5252';
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setWidth(percentage);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [percentage]);
-
   return (
-    <TiltCard className="group p-5 rounded-2xl border cursor-pointer relative overflow-hidden" style={{
-      background: 'rgba(255,255,255,0.85)',
-      borderColor: 'rgba(0,0,0,0.06)',
-      backdropFilter: 'blur(10px)',
-      boxShadow: '0 10px 30px rgba(0,0,0,0.03)'
-    }}>
-      {/* Glow on hover */}
-      <div
-        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{ background: `radial-gradient(circle at 50% 0%, ${themeColor}18, transparent 70%)` }}
-      />
+    <TiltCard3D
+      maxRotate={8}
+      liftZ={14}
+      className="glass-medium glass-specular group p-5 cursor-pointer relative overflow-hidden"
+    >
       <div className="flex items-center gap-3 mb-4 relative z-10">
-        <div 
-          className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300"
-          style={{ background: `${themeColor}15`, border: `1.5px solid ${themeColor}40` }}
+        <div
+          className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110"
+          style={{ background: `${themeColor}14`, border: `1px solid ${themeColor}32` }}
         >
           <SkillIcon name={name} size={28} />
         </div>
-        <div className="flex-1">
-          <div className="flex justify-between items-baseline">
-            <h4 className="text-sm font-bold text-gray-900">{name}</h4>
-            <span 
-              className="text-xs font-bold px-2 py-0.5 rounded-full"
-              style={{ color: themeColor, background: `${themeColor}15` }}
+        <div className="flex-1 min-w-0">
+          <div className="flex justify-between items-baseline gap-2">
+            <h4 className="text-sm font-bold text-gray-900 truncate">{name}</h4>
+            <span
+              className="text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0"
+              style={{ color: themeColor, background: `${themeColor}14` }}
             >
               {percentage}%
             </span>
           </div>
         </div>
       </div>
-      
+
       <div className="space-y-1.5 relative z-10">
-        <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.06)' }}>
-          <div 
-            className="h-full rounded-full transition-all duration-1200 ease-out" 
-            style={{ 
-              width: `${width}%`,
+        <div className="w-full h-2 rounded-full overflow-hidden bg-gray-900/6">
+          <motion.div
+            className="h-full rounded-full origin-left"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: percentage / 100 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            style={{
               background: `linear-gradient(90deg, ${themeColor}, ${themeColor}cc)`,
-              boxShadow: `0 0 8px ${themeColor}60`
-            }} 
+            }}
           />
         </div>
         <div className="flex justify-between text-[9px] text-gray-400 font-bold uppercase tracking-wider">
@@ -301,232 +291,155 @@ const SkillCard = ({ name, percentage }) => {
           <span>Expert</span>
         </div>
       </div>
-    </TiltCard>
+    </TiltCard3D>
   );
-};
+}
 
-// Infinite Marquee Row for All Skills
-const InfiniteMarquee = ({ items, speed = 20, direction = 'left' }) => {
+function InfiniteMarquee({ items, speed = 26, direction = 'left' }) {
   return (
-    <div className="relative w-full overflow-hidden py-4">
-      {/* Edge fades */}
-      <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(90deg, #ffffff, transparent)' }} />
-      <div className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(-90deg, #ffffff, transparent)' }} />
+    <div className="relative w-full overflow-hidden py-3">
+      <div
+        className="absolute left-0 top-0 bottom-0 w-16 sm:w-24 z-10 pointer-events-none"
+        style={{ background: 'linear-gradient(90deg, #fbf6ef, transparent)' }}
+      />
+      <div
+        className="absolute right-0 top-0 bottom-0 w-16 sm:w-24 z-10 pointer-events-none"
+        style={{ background: 'linear-gradient(-90deg, #fbf6ef, transparent)' }}
+      />
       <motion.div
-        className="flex gap-5 whitespace-nowrap"
+        className="flex gap-4 sm:gap-5 whitespace-nowrap will-change-transform"
         animate={{
-          x: direction === 'left' ? ['0%', '-50%'] : ['-50%', '0%']
+          x: direction === 'left' ? ['0%', '-50%'] : ['-50%', '0%'],
         }}
         transition={{
           ease: 'linear',
           duration: speed,
-          repeat: Infinity
+          repeat: Infinity,
         }}
         style={{ width: 'max-content' }}
       >
-        {[...items, ...items].map((skill, index) => {
-          const key = skill.toLowerCase().replace(/[^a-z0-9]/g, '');
-          const themeColor = techThemeColors[key] || '#ff5252';
-          return (
-            <div 
-              key={index}
-              className="inline-flex flex-col items-center justify-center hover:scale-110 transition-all duration-300 rounded-2xl w-24 h-24 flex-shrink-0 cursor-pointer group relative overflow-hidden"
-              style={{
-                background: 'rgba(255,255,255,0.85)',
-                border: `1px solid rgba(0,0,0,0.06)`,
-                backdropFilter: 'blur(10px)',
-                boxShadow: '0 4px 20px rgba(0,0,0,0.03)'
-              }}
-            >
-              <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ background: `${themeColor}12` }} />
-              <SkillIcon name={skill} size={34} />
-              <span className="text-[10px] font-bold text-gray-650 mt-2 text-center group-hover:text-gray-900 transition-colors">{skill}</span>
-            </div>
-          );
-        })}
+        {[...items, ...items].map((skill, index) => (
+          <div
+            key={`${skill}-${index}`}
+            className="glass-medium inline-flex flex-col items-center justify-center hover:scale-105 hover:-translate-y-1 transition-transform duration-250 w-24 h-24 sm:w-26 sm:h-26 flex-shrink-0 cursor-default"
+          >
+            <SkillIcon name={skill} size={34} />
+            <span className="text-[10px] font-bold text-gray-600 mt-2 text-center">
+              {skill}
+            </span>
+          </div>
+        ))}
       </motion.div>
     </div>
   );
-};
+}
 
 export default function Skills() {
-  const tabs = [
-    { id: 'all', label: 'All Skills' },
-    { id: 'frontend', label: 'Frontend' },
-    { id: 'backend', label: 'Backend' },
-    { id: 'tools', label: 'Tools' }
-  ];
-
-  const skillCategories = {
-    frontend: [
-      { name: 'HTML5', percentage: 95 },
-      { name: 'CSS3', percentage: 90 },
-      { name: 'SASS', percentage: 85 },
-      { name: 'JavaScript', percentage: 90 },
-      { name: 'TypeScript', percentage: 75 },
-      { name: 'React', percentage: 90 },
-      { name: 'Next.js', percentage: 75 }
-    ],
-    backend: [
-      { name: 'Node.js', percentage: 90 },
-      { name: 'Express', percentage: 85 },
-      { name: 'MongoDB', percentage: 90 },
-      { name: 'PostgreSQL', percentage: 65 },
-      { name: 'GraphQL', percentage: 60 },
-      { name: 'Java', percentage: 60 },
-      { name: 'Python', percentage: 60 }
-    ],
-    tools: [
-      { name: 'Git', percentage: 90 },
-      { name: 'GitHub', percentage: 90 },
-      { name: 'Docker', percentage: 70 },
-      { name: 'Firebase', percentage: 80 },
-      { name: 'VS Code', percentage: 95 },
-      { name: 'Clerk', percentage: 90 },
-      { name: 'SQL', percentage: 90 },
-      { name: 'MySQL', percentage: 90 }
-    ]
-  };
-
-  const allSkillsList = [
-    'HTML5', 'CSS3', 'SASS', 'JavaScript', 'TypeScript', 'React', 'Next.js',
-    'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'GraphQL', 'Java', 'Python',
-    'Git', 'GitHub', 'Docker', 'Firebase', 'VS Code', 'Clerk', 'SQL', 'MySQL'
-  ];
-
-  const row1 = allSkillsList.slice(0, 11);
-  const row2 = allSkillsList.slice(11);
-
   const [activeTab, setActiveTab] = useState('all');
 
   return (
-    <section id="skills" className="w-full h-full overflow-y-auto py-24 px-8 md:px-24 flex flex-col justify-center select-none relative"
-      style={{ background: 'linear-gradient(135deg, #ffffff 0%, #f9fafb 100%)' }}
+    <section
+      id="skills"
+      className="w-full h-full overflow-y-auto py-20 px-6 md:px-20 pb-28 flex flex-col justify-center select-none relative"
+      style={{ background: 'linear-gradient(135deg, #fbf6ef 0%, #f4eadf 100%)' }}
     >
-      {/* Floating 3D orbs */}
+      {/* Subtle Ambient Background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <motion.div
-          animate={{ y: [0, -30, 0], x: [0, 15, 0], scale: [1, 1.15, 1] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-[10%] left-[5%] w-64 h-64 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,82,82,0.12) 0%, transparent 70%)', filter: 'blur(30px)' }}
+        <div
+          className="animate-float-slow absolute top-[12%] left-[6%] w-72 h-72 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(255,82,82,0.08) 0%, transparent 70%)' }}
         />
-        <motion.div
-          animate={{ y: [0, 25, 0], x: [0, -20, 0], scale: [1, 1.2, 1] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-          className="absolute top-[30%] right-[8%] w-80 h-80 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,82,82,0.08) 0%, transparent 70%)', filter: 'blur(40px)' }}
+        <div
+          className="animate-float absolute bottom-[12%] right-[8%] w-80 h-80 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(255,122,0,0.07) 0%, transparent 70%)' }}
         />
-        <motion.div
-          animate={{ y: [0, -20, 0], scale: [1, 1.1, 1] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-          className="absolute bottom-[15%] left-[25%] w-72 h-72 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,82,82,0.06) 0%, transparent 70%)', filter: 'blur(35px)' }}
-        />
-        {/* Grid lines */}
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(255,82,82,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,82,82,0.05) 1px, transparent 1px)',
-          backgroundSize: '60px 60px'
-        }} />
-        {/* Floating particles */}
-        {[...Array(12)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1.5 h-1.5 rounded-full"
-            style={{
-              left: `${8 + i * 8}%`,
-              top: `${15 + (i % 5) * 16}%`,
-              background: i % 3 === 0 ? '#ff5252' : i % 3 === 1 ? '#ff7b7b' : '#ff9999',
-              boxShadow: `0 0 6px ${i % 3 === 0 ? '#ff5252' : i % 3 === 1 ? '#ff7b7b' : '#ff9999'}`
-            }}
-            animate={{ y: [0, -20, 0], opacity: [0.4, 1, 0.4] }}
-            transition={{ duration: 3 + i * 0.3, repeat: Infinity, delay: i * 0.2 }}
-          />
-        ))}
+        <div className="absolute inset-0 bg-subtle-grid" />
       </div>
 
       <div className="max-w-6xl mx-auto w-full relative z-10">
         {/* Header */}
-        <div className="mb-12 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="inline-block text-[11px] font-bold tracking-[0.4em] uppercase text-brand-red mb-4 px-4 py-1.5 rounded-full border border-brand-red/30" style={{ background: 'rgba(255,82,82,0.08)' }}>
-              Expertise
-            </span>
-            <h3 className="text-4xl md:text-5xl font-serif italic text-gray-900 mb-3 mt-2">
-              My <span style={{ color: '#ff5252' }}>Skills</span>
-            </h3>
-            <p className="text-gray-550 text-sm font-medium">
-              Technologies I've mastered and my proficiency levels
-            </p>
-          </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: -18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.55 }}
+          className="mb-10 text-center"
+        >
+          <span className="glass-light inline-block text-[10px] font-bold tracking-[0.35em] uppercase text-brand-red mb-4 px-4 py-1.5 rounded-full">
+            Expertise
+          </span>
+          <h3 className="text-4xl md:text-5xl font-serif italic text-gray-900 mb-2 mt-1">
+            My <span className="text-brand-gradient">Skills</span>
+          </h3>
+          <p className="text-gray-500 text-sm font-medium">
+            Technologies I've mastered and my proficiency levels
+          </p>
+        </motion.div>
+
+        {/* Glass Pill Tab Switcher with Spring layoutId */}
+        <div className="flex justify-center mb-12">
+          <div className="glass-light inline-flex items-center gap-1.5 p-1.5 rounded-full flex-wrap justify-center">
+            {TABS.map((tab) => {
+              const isActive = tab.id === activeTab;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-5 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold tracking-wide transition-colors duration-200 cursor-pointer ${
+                    isActive ? 'text-white' : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="skills-active-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full shadow-md"
+                      style={{
+                        background: 'linear-gradient(135deg, #d96b43, #c85a32)',
+                        boxShadow: '0 6px 18px rgba(200,90,50,0.28)',
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Tab Buttons */}
-        <div className="flex justify-center gap-3 flex-wrap mb-14">
-          {tabs.map((tab) => {
-            const isActive = tab.id === activeTab;
-            return (
-              <motion.button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-7 py-3 rounded-full text-sm font-bold tracking-wide transition-all duration-300 cursor-pointer border ${
-                  isActive
-                    ? 'text-white border-transparent shadow-lg'
-                    : 'text-gray-650 border-gray-200 hover:border-brand-red/50 hover:text-gray-900'
-                }`}
-                style={isActive ? {
-                  background: 'linear-gradient(135deg, #ff5252, #ff3b3b)',
-                  boxShadow: '0 0 20px rgba(255,82,82,0.4), 0 4px 15px rgba(255,82,82,0.25)'
-                } : { background: 'rgba(0,0,0,0.03)' }}
-              >
-                {tab.label}
-              </motion.button>
-            );
-          })}
-        </div>
-
-        {/* Content View */}
-        <div className="min-h-[420px] flex items-center justify-center">
+        {/* Content */}
+        <div className="min-h-[360px] flex items-center justify-center">
           <AnimatePresence mode="wait">
             {activeTab === 'all' ? (
               <motion.div
                 key="all-skills"
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -30 }}
-                transition={{ duration: 0.5 }}
-                className="w-full space-y-6"
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.35 }}
+                className="w-full space-y-5"
               >
-                <InfiniteMarquee items={row1} speed={25} direction="left" />
-                <InfiniteMarquee items={row2} speed={25} direction="right" />
+                <InfiniteMarquee items={ROW_1} speed={28} direction="left" />
+                <InfiniteMarquee items={ROW_2} speed={28} direction="right" />
               </motion.div>
             ) : (
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4 }}
-                className="w-full grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.32 }}
+                className="w-full grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               >
-                {skillCategories[activeTab]?.map((skill, i) => (
+                {SKILL_CATEGORIES[activeTab]?.map((skill, i) => (
                   <motion.div
                     key={skill.name}
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: i * 0.07 }}
+                    transition={{ duration: 0.35, delay: i * 0.04 }}
                   >
-                    <SkillCard
-                      name={skill.name}
-                      percentage={skill.percentage}
-                    />
+                    <SkillCard name={skill.name} percentage={skill.percentage} />
                   </motion.div>
                 ))}
               </motion.div>

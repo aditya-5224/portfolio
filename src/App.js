@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
-import FullPageScroll from './components/FullPageScroll';
+import FullPageScroll from './components/FullPageScroll.js';
 import Hero from './components/Hero';
 import CodingStats from './components/CodingStats';
 // import Experience from './components/Experience';

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
+// import Navbar from './components/Navbar';
 import FullPageScroll from './components/FullPageScroll.js';
 import Hero from './components/Hero';
 import CodingStats from './components/CodingStats';
@@ -30,7 +30,7 @@ export default function App() {
 
   return (
     <div className="antialiased">
-      <Navbar />
+      {/* <Navbar /> */}
       <main>
         <FullPageScroll>
           <Hero personalInfo={personalInfoWithPic} />

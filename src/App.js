@@ -4,7 +4,7 @@ import FullPageScroll from './components/FullPageScroll.js';
 import Hero from './components/Hero';
 import CodingStats from './components/CodingStats';
 // import Experience from './components/Experience';
-import Projects from './components/Projects';
+import Projects from './components/Projects.tsx';
 import Skills from './components/Skills';
 import Education from './components/Education';
 import Certifications from './components/Certifications';
@@ -36,7 +36,7 @@ export default function App() {
           <Hero personalInfo={personalInfoWithPic} />
           <CodingStats />
           {/* <Experience experience={data.experience} /> */}
-          <Projects />
+          <Projects personalInfo={personalInfoWithPic} />
           <Skills skills={data.skills} />
           <Education education={data.education} />
           <Certifications certifications={data.certifications} />

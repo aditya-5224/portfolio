@@ -106,7 +106,9 @@ export default function CodingStats() {
       setSectionActive(true);
     }
     const onSectionChange = (e) => {
-      if (typeof e.detail?.index === 'number') {
+      if (e.detail?.hash) {
+        setSectionActive(e.detail.hash === '#coding-stats');
+      } else if (typeof e.detail?.index === 'number') {
         setSectionActive(e.detail.index === 1);
       }
     };

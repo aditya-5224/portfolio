@@ -10,7 +10,11 @@ function tsDataSupportPlugin() {
     name: 'ts-data-support',
     enforce: 'pre' as const,
     async transform(code: string, id: string) {
-      if (/\/src\/.*\.ts(\?.*)?$/.test(id.replace(/\\/g, '/'))) {
+      const normalized = id.replace(/\\/g, '/');
+      if (/\/src\/.*\.tsx(\?.*)?$/.test(normalized)) {
+        return transformWithEsbuild(code, id, { loader: 'tsx', target: 'esnext', jsx: 'automatic' });
+      }
+      if (/\/src\/.*\.ts(\?.*)?$/.test(normalized)) {
         return transformWithEsbuild(code, id, { loader: 'ts', target: 'esnext' });
       }
       return null;
@@ -73,6 +77,9 @@ export default defineConfig(({mode}) => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

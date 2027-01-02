@@ -384,12 +384,12 @@ export default function FullPageScroll({ children, onSectionChange }) {
               aria-current={isActive ? 'true' : undefined}
               className="group relative flex items-center justify-center p-0 border-0 cursor-pointer outline-none"
               style={{
-                width: isActive ? '8px' : '7px',
-                height: isActive ? '26px' : '7px',
+                width: isActive ? '10px' : '7px',
+                height: isActive ? '10px' : '7px',
                 borderRadius: '999px',
-                background: isActive ? '#d96b43' : 'rgba(43, 34, 30, 0.22)',
-                boxShadow: isActive ? '0 0 12px rgba(217, 107, 67, 0.42)' : 'none',
-                transition: 'all 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                background: isActive ? '#C4704D' : 'rgba(186, 160, 134, 0.58)',
+                boxShadow: isActive ? '0 0 0 3px rgba(196, 112, 77, 0.16)' : 'none',
+                transition: 'all 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)',
               }}
             >
               <span className="pointer-events-none absolute right-5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-700 opacity-0 translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 glass-light">

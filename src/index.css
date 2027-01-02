@@ -9,7 +9,8 @@
   --color-brand-sand: #e8d9c8;
   --color-brand-wood: #c59163;
   --color-brand-charcoal: #2b221e;
-  --font-serif: "Georgia", "Playfair Display", serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* ── Cozy Architectural 3D Palette & Glassmorphism Tokens ── */
@@ -75,7 +76,7 @@ body {
 body {
   background: var(--bg-ivory);
   color: var(--text-primary-light);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

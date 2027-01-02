@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
-const port = Number(process.env.PORT || 3001);
+const port = Number(process.env.PORT || 3000);
 const distDir = path.join(__dirname, 'dist');
 const publicDir = path.join(__dirname, 'public');
 
@@ -38,6 +38,6 @@ if (fs.existsSync(distDir)) {
 	});
 }
 
-app.listen(port, () => {
-	console.log(`Portfolio server listening on http://localhost:${port}`);
+app.listen(port, '0.0.0.0', () => {
+	console.log(`Portfolio server listening on http://0.0.0.0:${port}`);
 });
